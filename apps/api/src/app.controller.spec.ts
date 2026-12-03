@@ -14,9 +14,18 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  describe('health & root', () => {
+    it('should return healthy service status on root', () => {
+      const result = appController.getRoot();
+      expect(result.status).toBe('ok');
+      expect(result.service).toBe('Global Citizen Solutions API');
+      expect(result.timestamp).toBeDefined();
+    });
+
+    it('should return healthy service status on /health', () => {
+      const result = appController.getHealth();
+      expect(result.status).toBe('ok');
+      expect(result.version).toBe('1.0.0');
     });
   });
 });

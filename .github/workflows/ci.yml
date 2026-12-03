@@ -7,31 +7,56 @@ on:
     branches: [ main ]
 
 jobs:
-  test:
+  api:
+    name: Backend API (NestJS)
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: apps/api
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
+          cache-dependency-path: apps/api/package-lock.json
 
-      - name: Install backend dependencies
-        working-directory: apps/api
+      - name: Install dependencies
         run: npm ci
 
-      - name: Run backend tests
-        working-directory: apps/api
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Run unit tests
         run: npm test
 
-      - name: Install frontend dependencies
+      - name: Build API
+        run: npm run build
+
+  web:
+    name: Frontend Web (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
         working-directory: apps/web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
         run: npm ci
 
-      - name: Build frontend
-        working-directory: apps/web
+      - name: Build Next.js application
+        env:
+          NEXT_PUBLIC_API_URL: https://global-immigration-platform.onrender.com
         run: npm run build

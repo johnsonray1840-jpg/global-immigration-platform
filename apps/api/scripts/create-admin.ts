@@ -4,8 +4,12 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = 'admin@globalimmigration.com';
-  const password = 'Admin@123456'; // change this to your desired password
+  const email = process.env.ADMIN_EMAIL || 'admin@globalimmigration.com';
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!password) {
+    throw new Error('ADMIN_PASSWORD environment variable is required to seed an admin account.');
+  }
 
   // Check if admin exists
   const existing = await prisma.user.findUnique({ where: { email } });
